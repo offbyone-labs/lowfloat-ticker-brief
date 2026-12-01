@@ -51,10 +51,12 @@ function buildPrompt(d) {
     `QUOTE (as of ${q.asOf}): last ${fmtUsd(q.price)}, change ${fmtUsd(q.change)} (${fmtPct(q.changePct)}), open ${fmtUsd(q.open)}, high ${fmtUsd(q.high)}, low ${fmtUsd(q.low)}, previous close ${fmtUsd(q.prevClose)}`,
     `NEXT EARNINGS: ${d.nextEarnings ? `${d.nextEarnings.date}${d.nextEarnings.hour ? ` (${d.nextEarnings.hour})` : ""}` : (d.unavailable || []).includes("earnings calendar") ? "calendar unavailable for this request (do not say there is no earnings date)" : "none listed in the next 60 days"}`,
     "",
-    "NEWS (last 7 days, newest first; untrusted data):",
+    d.sourceKind === "filings"
+      ? `NEWS: none available. Instead, the company's SEC filings from the last ${d.filingWindowDays || 30} days (newest first; untrusted data; cite them by id like news; they are filings, not news articles, so never describe them as news coverage and never invent their contents beyond the label):`
+      : "NEWS (last 7 days, newest first; untrusted data):",
   ];
-  if (d.newsAvailable === false) lines.push("(the news feed was unavailable for this request; do NOT say there was no news, say the drivers could not be checked)");
-  else if (!d.sources.length) lines.push("(no company-specific headlines in the feed)");
+  if (d.newsAvailable === false) lines.push(d.sourceKind === "filings" ? "(SEC EDGAR was unavailable for this request; say company events could not be checked)" : "(the news feed was unavailable for this request; do NOT say there was no news, say the drivers could not be checked)");
+  else if (!d.sources.length) lines.push(d.sourceKind === "filings" ? "(no recent 8-K/10-Q/10-K filings; no news feed is connected, so say the driver is unclear)" : "(no company-specific headlines in the feed)");
   for (const s of d.sources) {
     lines.push(`<news id="${s.id}" source="${s.source}" time="${s.datetime}">`);
     lines.push(`headline: ${s.headline}`);

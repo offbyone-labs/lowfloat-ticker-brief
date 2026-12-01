@@ -2,7 +2,7 @@
 (function () {
   const C = window.COIN || {};
   document.querySelectorAll("[data-logo]").forEach((n) => (n.innerHTML = window.Scoop.logo()));
-  document.querySelectorAll("[data-ticker]").forEach((n) => (n.textContent = "$" + (C.ticker || "SCOOP")));
+  document.querySelectorAll("[data-ticker]").forEach((n) => (n.textContent = "$" + (C.ticker || "TBRIEF")));
   document.querySelectorAll("[data-labs]").forEach((n) => (n.textContent = C.labsName || "Lowfloat Labs"));
   document.querySelectorAll("[data-api]").forEach((n) => (n.textContent = C.apiBase || location.origin));
   document.querySelectorAll("[data-link]").forEach((a) => {

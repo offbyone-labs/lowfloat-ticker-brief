@@ -3,7 +3,7 @@
 import { getMarketData, DataError } from "./data.js";
 import { templateBrief } from "./template.js";
 import { aiBrief } from "./brief.js";
-import { SAMPLES } from "./sample.js";
+import { getKeylessData } from "./keyless.js";
 import { clientKey } from "./net.js";
 export { IpLimiter, DeskCounter } from "./limiter.js";
 
@@ -13,7 +13,6 @@ const CACHE_TTL_TEMPLATE = 10 * 60;
 const CACHE_TTL_DEGRADED = 2 * 60;
 const DISCLAIMER_AI = "Not financial advice. AI-generated from public data and may be wrong. Do your own research.";
 const DISCLAIMER_TEMPLATE = "Not financial advice. Written automatically from public market data and may be wrong or delayed. Do your own research.";
-const SAMPLE_DISCLAIMER = "SAMPLE DATA: illustrative only, not real prices or news. Not financial advice.";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -112,25 +111,8 @@ async function handleBrief(req, env, ctx) {
     return json({ error: "rate_limited", message: "Easy, chief. Too many requests. Wait a minute and try again.", retryAfter: all.retryAfter }, 429, req, env, { "Retry-After": String(all.retryAfter || 60) });
   }
 
-  // SAMPLE mode: no market-data key configured.
-  if (!env.FINNHUB_KEY) {
-    const s = SAMPLES[ticker] || SAMPLES.NVDA;
-    const { brief, ...data } = s;
-    return json({
-      mode: "sample",
-      ...data,
-      brief,
-      cached: false,
-      generatedAt: s.quote.asOf,
-      disclaimer: SAMPLE_DISCLAIMER,
-      notice: SAMPLES[ticker]
-        ? "Sample mode: live data keys are not set yet. Everything below is illustrative."
-        : `Sample mode only covers NVDA, TSLA and AAPL. Showing the NVDA sample instead of ${ticker}. Live data keys are not set yet.`,
-    }, 200, req, env);
-  }
-
   // Cache hit?
-  const cacheKey = `brief:v2:${ticker}`;
+  const cacheKey = `brief:v4:${ticker}`;
   if (env.BRIEFS) {
     try {
       const hit = await env.BRIEFS.get(cacheKey, "json");
@@ -151,10 +133,15 @@ async function handleBrief(req, env, ctx) {
 
   let data;
   try {
-    data = await getMarketData(ticker, env.FINNHUB_KEY, env.FINNHUB_BASE || undefined); // FINNHUB_BASE: local testing only
+    // With a Finnhub key: quotes + news from Finnhub. Without one: keyless Robinhood quotes + SEC filings.
+    data = env.FINNHUB_KEY
+      ? { ...(await getMarketData(ticker, env.FINNHUB_KEY, env.FINNHUB_BASE || undefined)), sourceKind: "news", dataSource: "Finnhub" } // FINNHUB_BASE: local testing only
+      : await getKeylessData(ticker, env);
   } catch (e) {
     const status = e instanceof DataError ? e.status : 502;
-    return json({ error: status === 404 ? "unknown_ticker" : "data_error", message: e.message || "Market data unavailable." }, status, req, env);
+    if (!(e instanceof DataError)) console.error("data_fetch_error", ticker, e?.name || "", e?.message || e);
+    const message = e instanceof DataError ? e.message : "Market data is unavailable right now. Try again in a minute.";
+    return json({ error: status === 404 ? "unknown_ticker" : "data_error", message }, status, req, env);
   }
 
   let mode = "template";
@@ -189,7 +176,7 @@ async function handleBrief(req, env, ctx) {
       }
     }
   } else {
-    note = "AI key not set yet; this brief was written from a template using real data.";
+    note = null; // template mode by design (no AI key); the stamp says "Auto-template"
   }
   if (!brief) brief = templateBrief(data);
   if (data.unavailable.length) {
@@ -233,8 +220,9 @@ export default {
           ok: true,
           time: new Date().toISOString(),
           ai: Boolean(env.ANTHROPIC_API_KEY),
-          data: Boolean(env.FINNHUB_KEY),
-          mode: !env.FINNHUB_KEY ? "sample" : env.ANTHROPIC_API_KEY ? "live" : "template",
+          data: true,
+          dataSource: env.FINNHUB_KEY ? "Finnhub" : "Robinhood market data + SEC EDGAR",
+          mode: env.ANTHROPIC_API_KEY ? "live" : "template",
           model: env.ANTHROPIC_API_KEY ? env.MODEL || "claude-opus-5-5" : null,
         }, 200, req, env);
       }

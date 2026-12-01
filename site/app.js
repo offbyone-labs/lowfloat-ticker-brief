@@ -2,7 +2,7 @@
 // All brief text from the API is inserted with textContent / text nodes (never innerHTML).
 (function () {
   "use strict";
-  const C = Object.assign({ ticker: "SCOOP", ca: null, ponsUrl: null, explorerUrl: null, apiBase: "", githubUrl: null, xUrl: null, labsName: "Lowfloat Labs" }, window.COIN || {});
+  const C = Object.assign({ ticker: "TBRIEF", ca: null, ponsUrl: null, explorerUrl: null, apiBase: "", githubUrl: null, xUrl: null, labsName: "Lowfloat Labs" }, window.COIN || {});
   const API = String(C.apiBase || "").replace(/\/+$/, "");
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -119,7 +119,7 @@
       const r = await fetch(API + "/api/health", { cache: "no-store" });
       const h = await r.json();
       deskEl.textContent = "";
-      const map = { live: ["tag tag-yellow", "Live: AI + market data"], template: ["tag tag-outline", "Live data, AI key pending"], sample: ["tag tag-outline", "SAMPLE MODE"] };
+      const map = { live: ["tag tag-yellow", "Live: AI + market data"], template: ["tag tag-outline", "Live market data"], sample: ["tag tag-outline", "SAMPLE MODE"] };
       const [cls, txt] = map[h.mode] || ["tag tag-outline", "Online"];
       deskEl.append(el("span", { class: cls, text: txt }));
     } catch {
@@ -173,7 +173,7 @@
   });
   form.addEventListener("submit", (e) => { e.preventDefault(); run(input.value); });
 
-  const LOADING_LINES = ["Sniffing the tape…", "Chasing down headlines…", "Checking the earnings calendar…", "Filing copy…", "Arguing with the editor…"];
+  const LOADING_LINES = ["Sniffing the tape…", "Digging through SEC filings…", "Checking the earnings calendar…", "Filing copy…", "Arguing with the editor…"];
   let inflight = null;
 
   async function run(raw) {
@@ -283,7 +283,7 @@
     const b = d.brief || {};
     const q = d.quote || {};
     const mode = d.mode;
-    pose("done", mode === "sample" ? "That's a SAMPLE, chief. Real wire needs keys." : `Filed! Here's the story on $${d.ticker}.`);
+    pose("done", mode === "sample" ? "That's a SAMPLE, chief. Real wire needs keys." : `Filed! Here's the brief on $${d.ticker}.`);
     setTimeout(() => { if (heroMascot.className.includes("is-done")) heroMascot.className = "mascot is-idle"; }, 1200);
 
     const stampCls = { live: "stamp stamp-live", template: "stamp stamp-template", sample: "stamp stamp-sample" }[mode] || "stamp";
@@ -320,7 +320,7 @@
     const facts = el("dl", { class: "facts" });
     [["Open", q.open], ["High", q.high], ["Low", q.low], ["Prev close", q.prevClose]].forEach(([k, v]) => facts.append(el("div", null, el("dt", { text: k }), el("dd", { text: usd(v) }))));
     price.append(facts);
-    if (q.asOf) price.append(el("p", { class: "asof", text: (mode === "sample" ? "Sample quote, " : "Quote as of ") + fmtTime(q.asOf) + (mode === "sample" ? " (illustrative)" : " · Finnhub") }));
+    if (q.asOf) price.append(el("p", { class: "asof", text: (mode === "sample" ? "Sample quote, " : "Quote as of ") + fmtTime(q.asOf) + (mode === "sample" ? " (illustrative)" : d.dataSource ? " · " + (d.dataSource === "Finnhub" ? "Finnhub" : "Robinhood market data") : "") }));
 
     // Drivers + watch
     const srcIds = new Set((d.sources || []).map((s) => s.id));
@@ -340,7 +340,7 @@
     art.append(el("div", { class: "cols" },
       el("div", { class: "col" }, price),
       el("div", { class: "col" },
-        el("section", null, el("h3", { text: "Likely drivers" }), drivers),
+        el("section", null, el("h3", { text: d.sourceKind === "filings" ? "What's on file" : "Likely drivers" }), drivers),
         el("section", null, el("h3", { text: "What to watch" }), watch))));
 
     // Sources
@@ -354,7 +354,7 @@
         if (bits) li.append(" ", el("span", { class: "src-meta", text: "(" + bits + ")" }));
         ol.append(li);
       });
-      art.append(el("section", { class: "sources" }, el("h3", { text: mode === "sample" ? "Sources (sample)" : "Sources" }), ol));
+      art.append(el("section", { class: "sources" }, el("h3", { text: mode === "sample" ? "Sources (sample)" : d.sourceKind === "filings" ? "Sources: SEC filings" : "Sources" }), ol));
     }
 
     // Footer
@@ -366,7 +366,7 @@
       toast((await copyText(u.href)) ? "Link copied" : "Copy failed");
     });
     const metaBits = [
-      mode === "live" ? `Written by ${d.model || "Claude"} from Finnhub data` : mode === "template" ? "Template brief from Finnhub data (no AI)" : "Bundled sample, no live data",
+      mode === "live" ? `Written by ${d.model || "Claude"} from ${d.dataSource || "market data"}` : mode === "template" ? `Template brief from ${d.dataSource || "market data"} (no AI)` : "Bundled sample, no live data",
       d.generatedAt && mode !== "sample" ? "filed " + fmtTime(d.generatedAt) : null,
     ].filter(Boolean).join(" · ");
     art.append(el("div", { class: "brief-foot" },
@@ -386,7 +386,7 @@
     lines.push(`$${d.ticker}: ${b.headline || ""}`);
     if (b.dek) lines.push(b.dek);
     lines.push("", "What the price did: " + (b.price_move || ""));
-    lines.push("", "Likely drivers:");
+    lines.push("", d.sourceKind === "filings" ? "What's on file:" : "Likely drivers:");
     (b.drivers || []).forEach((x, i) => lines.push(`${i + 1}. ${x.point}`));
     lines.push("", "What to watch:");
     (b.watch || []).forEach((w) => lines.push(`- ${w}`));

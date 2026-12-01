@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ticker Brief by Lowfloat Labs: type a ticker, get the story</title>
-  <meta name="description" content="Type a stock ticker and Scoop, our newshound, files a short brief: headline, what the price did, likely drivers, what to watch. Not financial advice.">
+  <title>Ticker Brief by Lowfloat Labs: type a ticker, get the brief</title>
+  <meta name="description" content="Type a stock ticker and Scoop, our newshound, files a short brief: headline, what the price did, recent SEC filings, what to watch. Not financial advice.">
   <meta name="theme-color" content="#0E1530">
   <meta property="og:title" content="Ticker Brief by Lowfloat Labs">
-  <meta property="og:description" content="Type a ticker. Get the story behind the move, written like a news column.">
+  <meta property="og:description" content="Today's price move plus the company's recent SEC filings, written like a news column. Not financial advice.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
 
   <!-- 2. CA strip -->
   <div class="ca-strip" role="region" aria-label="Coin contract">
-    <span class="ca-ticker" data-ticker>$SCOOP</span>
+    <span class="ca-ticker" data-ticker>$TBRIEF</span>
     <span class="dot" aria-hidden="true">·</span>
     <span class="ca-label">Contract:</span>
     <code class="ca-value" data-ca>launching today on Pons</code>
@@ -72,8 +72,8 @@
     <section class="hero" id="app">
       <div class="hero-copy">
         <p class="kicker"><span class="kicker-tag">The Lowfloat Wire</span> Ticker Brief Agent</p>
-        <h1>Type a ticker. <span class="hl">Get the story</span> behind the move.</h1>
-        <p class="lede">Scoop sniffs out today's price action and the week's headlines, then files a short brief: headline, what the price did, likely drivers, and what to watch.</p>
+        <h1>Type a ticker. <span class="hl">Get the move</span> and what's on file.</h1>
+        <p class="lede">Scoop sniffs out today's price action and the company's latest SEC filings, then files a short brief: headline, what the price did, what's on file, and what to watch.</p>
 
         <form class="search" data-form autocomplete="off" role="search">
           <label for="ticker" class="sr-only">Stock ticker</label>
@@ -90,7 +90,7 @@
       </div>
       <div class="hero-art">
         <div class="mascot is-idle" data-mascot></div>
-        <p class="speech" data-speech>Gimme a ticker, chief. I'll get the story.</p>
+        <p class="speech" data-speech>Gimme a ticker, chief. I'll pull the numbers and the filings.</p>
       </div>
     </section>
 
@@ -110,12 +110,12 @@
         <li>
           <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="m29 29 11 11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M15 23l4-5 4 4 4-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
           <h3>2. Scoop pulls the facts</h3>
-          <p>Live quote, the last 7 days of company headlines and the earnings calendar, from Finnhub.</p>
+          <p>Live quote and session range from Robinhood's market data, the next earnings date, and the company's recent SEC filings from EDGAR.</p>
         </li>
         <li>
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8h22l6 6v26H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           <h3>3. The brief gets filed</h3>
-          <p>Claude writes the column from those facts only, with numbered sources. Cached for up to 15 minutes.</p>
+          <p>A fixed template writes the column from those facts only, with numbered links to the filings. Cached for up to 10 minutes.</p>
         </li>
       </ol>
     </section>
@@ -134,9 +134,9 @@
           <h3><span class="badge badge-live">Live now</span></h3>
           <ul>
             <li>Ticker search with a one-click brief</li>
-            <li>Worker backend: rate limits per IP, 15-minute cache, daily AI budget</li>
-            <li>Every brief labeled: AI-written, template or SAMPLE</li>
-            <li>Numbered sources linking to the original articles</li>
+            <li>Worker backend: rate limits per IP and a short cache</li>
+            <li>Every brief stamped with how it was written</li>
+            <li>Numbered sources linking to the SEC filings</li>
             <li>Shareable links: <code>?t=NVDA</code></li>
             <li>Copy-brief button for posting</li>
           </ul>
@@ -144,6 +144,8 @@
         <div class="status-col">
           <h3><span class="badge badge-planned">Planned</span></h3>
           <ul>
+            <li>Planned: news headlines alongside the filings</li>
+            <li>Planned: AI-written briefs</li>
             <li>Planned: multi-day price chart in each brief</li>
             <li>Planned: compare two tickers side by side</li>
             <li>Planned: daily "front page" of the most-searched tickers</li>
@@ -157,7 +159,7 @@
   <!-- 8. Footer -->
   <footer class="footer">
     <div class="footer-row">
-      <span class="footer-ticker" data-ticker>$SCOOP</span>
+      <span class="footer-ticker" data-ticker>$TBRIEF</span>
       <a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a>
       <a href="docs.html">Docs</a>
       <span data-labs>Lowfloat Labs</span>
