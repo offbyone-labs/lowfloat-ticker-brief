@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · Ticker Brief by Lowfloat Labs</title>
+  <meta name="description" content="How Ticker Brief works: data sources, AI writer, modes, limits and API.">
+  <meta name="theme-color" content="#0E1530">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="mascot.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ticker Brief by Lowfloat Labs, home">
+      <span class="brand-mark" data-logo></span>
+      <span class="brand-text"><strong>Ticker Brief</strong><small data-labs>Lowfloat Labs</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="docs.html" aria-current="page">Docs</a>
+      <a href="#" data-link="githubUrl" hidden>GitHub</a>
+      <a href="#" data-link="xUrl" hidden aria-label="Lowfloat Labs on X">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>
+        <span>X</span>
+      </a>
+      <a class="btn btn-yellow btn-sm" href="./#app">Open App</a>
+    </nav>
+  </header>
+
+  <main class="doc">
+    <p class="kicker"><span class="kicker-tag">Docs</span> Ticker Brief Agent</p>
+    <h1>How the <span class="hl">newsroom</span> works</h1>
+    <p>Ticker Brief turns a stock ticker into a short news-column brief: a headline, what the price did, likely drivers with numbered sources, and what to watch. It is a Lowfloat Labs experiment. <strong>Not financial advice.</strong></p>
+
+    <h2>The pipeline</h2>
+    <ol>
+      <li><strong>You type a ticker.</strong> The page calls our Cloudflare Worker: <code>GET /api/brief?t=NVDA</code>.</li>
+      <li><strong>The Worker pulls facts</strong> from <a href="https://finnhub.io/docs/api" target="_blank" rel="noopener">Finnhub</a> (free tier): the latest quote, company profile, company news from the last 7 days (up to 8 items), and the earnings calendar for the next 60 days.</li>
+      <li><strong>Claude writes the brief</strong> (Anthropic API, model <code>claude-opus-5-5</code> by default) using only those facts. The output is structured JSON, and each driver cites the news items it relies on. News text is treated as untrusted data.</li>
+      <li><strong>The brief is cached</strong> per ticker (15 minutes for AI briefs, 10 for template briefs), so repeat lookups are instant and cheap.</li>
+    </ol>
+
+    <h2>Brief modes</h2>
+    <p>Every brief carries a stamp telling you how it was made:</p>
+    <table>
+      <thead><tr><th>Stamp</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AI brief</strong></td><td>Real Finnhub data, written by Claude.</td></tr>
+        <tr><td><strong>Auto-template</strong></td><td>Real Finnhub data, written by a fixed template (no AI). Used when the AI key is not set, the daily AI budget is used up, or the AI call fails.</td></tr>
+        <tr><td><strong>SAMPLE DATA</strong></td><td>Bundled illustrative briefs for NVDA, TSLA and AAPL. Not real prices or news. Shown only when the market-data key is not configured.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Limits and guardrails</h2>
+    <ul>
+      <li>Per-IP rate limits: 12 brief requests per minute, of which 4 can be fresh (uncached) briefs, and 40 fresh briefs per UTC day. Cached briefs keep loading after that.</li>
+      <li>A daily cap on AI-written briefs (300 per UTC day by default). After that, briefs fall back to the template.</li>
+      <li>API keys live only in Cloudflare Worker secrets. The page never sees them.</li>
+      <li>The AI is told: no buy/sell calls, no price targets, no invented causes. If the news doesn't explain a move, the brief says so.</li>
+      <li>Only US-listed symbols that Finnhub covers. Prices may be delayed.</li>
+    </ul>
+
+    <h2>API</h2>
+    <p>Base URL: <code data-api>…</code></p>
+    <pre><code>GET /api/brief?t=NVDA   → { mode, ticker, company, quote, sources[], brief{headline, dek, price_move, drivers[], watch[]}, disclaimer, cached, generatedAt }
+GET /api/health         → { ok, mode: "live"|"template"|"sample", ai, data, model, time }
+GET /api/stats          → { date, filed, lastFiledAt }   (fresh briefs filed today, UTC)</code></pre>
+    <p>CORS is limited to this site. Errors return <code>{ error, message }</code> with status 400 (bad ticker), 404 (unknown ticker), 429 (rate limited) or 5xx.</p>
+
+    <h2>Share a brief</h2>
+    <p>Add <code>?t=TICKER</code> to the site URL, for example <a href="./?t=NVDA"><code>/?t=NVDA</code></a>, and the brief loads automatically.</p>
+
+    <h2>Disclaimer</h2>
+    <p>Not financial advice. Experimental software. Briefs are machine-written from public data, may be wrong, incomplete or delayed, and are not a recommendation to buy or sell anything. Do your own research.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="footer-ticker" data-ticker>$SCOOP</span>
+      <a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a>
+      <a href="./">App</a>
+      <span data-labs>Lowfloat Labs</span>
+    </div>
+    <p class="fine">Not financial advice. Experimental software.</p>
+  </footer>
+  <script src="docs.js"></script>
+</body>
+</html>

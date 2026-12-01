@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticker Brief by Lowfloat Labs: type a ticker, get the story</title>
+  <meta name="description" content="Type a stock ticker and Scoop, our newshound, files a short brief: headline, what the price did, likely drivers, what to watch. Not financial advice.">
+  <meta name="theme-color" content="#0E1530">
+  <meta property="og:title" content="Ticker Brief by Lowfloat Labs">
+  <meta property="og:description" content="Type a ticker. Get the story behind the move, written like a news column.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="mascot.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app">Skip to the brief search</a>
+
+  <!-- 1. Top bar -->
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ticker Brief by Lowfloat Labs, home">
+      <span class="brand-mark" data-logo></span>
+      <span class="brand-text"><strong>Ticker Brief</strong><small data-labs>Lowfloat Labs</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="docs.html">Docs</a>
+      <a href="#" data-link="githubUrl" hidden>GitHub</a>
+      <a href="#" data-link="xUrl" hidden aria-label="Lowfloat Labs on X">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>
+        <span>X</span>
+      </a>
+      <a class="btn btn-yellow btn-sm" href="#app">Open App</a>
+    </nav>
+  </header>
+
+  <!-- 2. CA strip -->
+  <div class="ca-strip" role="region" aria-label="Coin contract">
+    <span class="ca-ticker" data-ticker>$SCOOP</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span class="ca-label">Contract:</span>
+    <code class="ca-value" data-ca>launching today on Pons</code>
+    <span class="ca-actions">
+      <button type="button" class="chip-btn" data-copy-ca disabled aria-disabled="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M8 8h11v13H8zM5 16H4V3h11v1"/></svg>
+        <span>Copy CA</span>
+      </button>
+      <a class="chip-btn is-disabled" data-buy aria-disabled="true" role="link">
+        <span>Buy on Pons</span>
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+      <a class="chip-btn" data-explorer hidden target="_blank" rel="noopener">
+        <span>Explorer</span>
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </span>
+  </div>
+
+  <!-- 3. Live indicator -->
+  <div class="live-strip" aria-label="Live status">
+    <span class="live-item"><span class="pulse" aria-hidden="true"></span><span class="mono" data-utc>--:--:-- UTC</span></span>
+    <span class="live-item"><span class="lbl">US market</span> <span data-market>checking…</span></span>
+    <span class="live-item"><span class="lbl">Desk</span> <span data-desk>connecting…</span></span>
+    <span class="live-item" data-last-wrap hidden><span class="lbl">Last brief filed</span> <span data-last>-</span></span>
+  </div>
+
+  <main>
+    <!-- 4. Hero + working product -->
+    <section class="hero" id="app">
+      <div class="hero-copy">
+        <p class="kicker"><span class="kicker-tag">The Lowfloat Wire</span> Ticker Brief Agent</p>
+        <h1>Type a ticker. <span class="hl">Get the story</span> behind the move.</h1>
+        <p class="lede">Scoop sniffs out today's price action and the week's headlines, then files a short brief: headline, what the price did, likely drivers, and what to watch.</p>
+
+        <form class="search" data-form autocomplete="off" role="search">
+          <label for="ticker" class="sr-only">Stock ticker</label>
+          <span class="search-dollar" aria-hidden="true">$</span>
+          <input id="ticker" name="t" data-input type="text" inputmode="text" maxlength="7" placeholder="NVDA" spellcheck="false" autocapitalize="characters" aria-describedby="search-help" required>
+          <button class="btn btn-yellow btn-file" type="submit" data-submit>
+            <span>File my brief</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p id="search-help" class="search-help">US-listed stocks and ETFs. Try one:
+          <span class="chips" data-chips></span>
+        </p>
+      </div>
+      <div class="hero-art">
+        <div class="mascot is-idle" data-mascot></div>
+        <p class="speech" data-speech>Gimme a ticker, chief. I'll get the story.</p>
+      </div>
+    </section>
+
+    <section class="desk" aria-live="polite" data-out>
+      <!-- brief / loading / error renders here -->
+    </section>
+
+    <!-- 5. How it works -->
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h" class="section-h"><span>How it works</span></h2>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 24h10M30 20v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>1. Type a ticker</h3>
+          <p>Any US-listed stock or ETF symbol, like NVDA or SPY.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="m29 29 11 11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M15 23l4-5 4 4 4-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <h3>2. Scoop pulls the facts</h3>
+          <p>Live quote, the last 7 days of company headlines and the earnings calendar, from Finnhub.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8h22l6 6v26H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 20h16M16 27h16M16 34h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>3. The brief gets filed</h3>
+          <p>Claude writes the column from those facts only, with numbered sources. Cached for up to 15 minutes.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 6. Stats row (only shown when there is a real number) -->
+    <section class="stats" data-stats hidden aria-label="Usage today">
+      <div class="stat"><span class="stat-n" data-stat-filed>0</span><span class="stat-l">fresh briefs filed today (UTC)</span></div>
+      <div class="stat"><span class="stat-n" data-stat-last>-</span><span class="stat-l">last brief filed</span></div>
+    </section>
+
+    <!-- 7. Status -->
+    <section class="status" aria-labelledby="status-h">
+      <h2 id="status-h" class="section-h"><span>Status</span></h2>
+      <div class="status-grid">
+        <div class="status-col">
+          <h3><span class="badge badge-live">Live now</span></h3>
+          <ul>
+            <li>Ticker search with a one-click brief</li>
+            <li>Worker backend: rate limits per IP, 15-minute cache, daily AI budget</li>
+            <li>Every brief labeled: AI-written, template or SAMPLE</li>
+            <li>Numbered sources linking to the original articles</li>
+            <li>Shareable links: <code>?t=NVDA</code></li>
+            <li>Copy-brief button for posting</li>
+          </ul>
+        </div>
+        <div class="status-col">
+          <h3><span class="badge badge-planned">Planned</span></h3>
+          <ul>
+            <li>Planned: multi-day price chart in each brief</li>
+            <li>Planned: compare two tickers side by side</li>
+            <li>Planned: daily "front page" of the most-searched tickers</li>
+            <li>Planned: briefs for Robinhood Chain stock tokens</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="footer">
+    <div class="footer-row">
+      <span class="footer-ticker" data-ticker>$SCOOP</span>
+      <a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a>
+      <a href="docs.html">Docs</a>
+      <span data-labs>Lowfloat Labs</span>
+    </div>
+    <p class="fine">Not financial advice. Experimental software. Briefs are machine-written from public data and may be wrong or out of date.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
