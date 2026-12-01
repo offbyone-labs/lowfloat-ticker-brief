@@ -7,6 +7,6 @@ window.COIN = {
   explorerUrl: null,        // block-explorer link for the CA
   apiBase: "",              // "" = same origin (/api is proxied to the Worker); or a full URL for local dev
   githubUrl: "https://github.com/offbyone-labs/lowfloat-ticker-brief", // public repo URL
-  xUrl: null,               // X / Twitter profile URL
+  xUrl: "https://x.com/LowFloatLabs", // X / Twitter profile URL
   labsName: "Lowfloat Labs",
 };

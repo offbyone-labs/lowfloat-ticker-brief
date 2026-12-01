@@ -54,6 +54,7 @@ Declare these in your own `wrangler.toml` for the Worker:
 - Durable Objects `LIMITER` → `IpLimiter` and `DESK` → `DeskCounter` (SQLite-backed)
 - optionally, Rate Limiting bindings `RL_ALL` and `RL_FRESH`
 - vars `MODEL`, `DAILY_AI_CAP`, `ALL_PER_MIN`, `FRESH_PER_MIN` and `FRESH_PER_DAY`
+- var `ALLOWED_ORIGINS` (comma-separated). It's only needed when the site is served from a different origin than the API, e.g. `http://localhost:8788,http://127.0.0.1:8788` for local dev
 
 Set the secrets `ANTHROPIC_API_KEY` and `FINNHUB_KEY` with `wrangler secret put <NAME>`. The Pages project needs a service binding named `API` that points to the Worker.
 
